@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.vscode/
+.env
+*.log
+image.png
+application.properties
+.classpath
+.project
+.settings/
+.factorypath
+bin/
