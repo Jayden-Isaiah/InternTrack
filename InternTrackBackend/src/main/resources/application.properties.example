@@ -1,0 +1,20 @@
+spring.application.name=interntrack
+
+# --- Base de donnees (MariaDB) ---
+spring.datasource.url=jdbc:mariadb://localhost:3306/interntrack
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD:}
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+
+# --- JWT ---
+# IMPORTANT : en local c'est correct d'avoir un secret par defaut pour aller vite,
+# mais en production (voir application-prod.properties) il n'y a PAS de defaut :
+# l'app refuse de demarrer si JWT_SECRET n'est pas fourni. Genere un secret long
+# et aleatoire, par exemple : openssl rand -base64 48
+app.jwt.secret=${JWT_SECRET:changeCeSecretAvantDeployerEnProductionSVP123456}
+app.jwt.expiration-ms=900000
+app.jwt.refresh-expiration-ms=2592000000
+
+# --- Actuator (health check, utile pour Docker/Railway/Render) ---
+management.endpoints.web.exposure.include=health
