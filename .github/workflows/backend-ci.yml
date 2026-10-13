@@ -1,0 +1,31 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: InternTrackBackend
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: InternTrackBackend/pom.xml
+
+      # application.properties n'est pas dans Git (il peut contenir des secrets).
+      # On le recrée à partir du modèle, comme quelqu'un qui clone le projet.
+      - name: Créer application.properties à partir du modèle
+        run: cp src/main/resources/application.properties.example src/main/resources/application.properties
+
+      - name: Lancer les tests
+        run: mvn -B -ntp test
