@@ -1,6 +1,6 @@
 # InternTrack
 
-![Backend CI](https://github.com/TON_COMPTE/TON_REPO/actions/workflows/backend-ci.yml/badge.svg)
+![Backend CI](https://github.com/Jayden-Isaiah/InternTrack/actions/workflows/backend-ci.yml/badge.svg)
 
 Application mobile pour suivre ses candidatures de stage : où en est chaque candidature, de l'envoi jusqu'à l'offre. Un backend Spring Boot sécurisé par JWT, une base de données MariaDB et une application Expo / React Native.
 
