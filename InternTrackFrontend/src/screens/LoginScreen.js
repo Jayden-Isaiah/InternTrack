@@ -36,7 +36,7 @@ export default function LoginScreen({ navigation }) {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.intro}>
-            <Text style={type.display}>interntrack</Text>
+            <Text style={type.display}>InternTrack</Text>
             <Text style={styles.tagline}>Suis chaque candidature, de l’envoi jusqu’à l’offre.</Text>
           </View>
 
