@@ -81,6 +81,62 @@ class JobApplicationServiceTest {
     }
 
     @Test
+    void update_whenOwner_replacesFields() {
+        JobApplication application = new JobApplication("Acme", "Stagiaire dev", LocalDate.of(2026, 10, 1), owner);
+        setId(application, 10L);
+        when(repository.findById(10L)).thenReturn(Optional.of(application));
+        when(repository.save(any(JobApplication.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        JobApplicationRequest request = new JobApplicationRequest();
+        request.setCompanyName("Globex");
+        request.setPosition("Stagiaire backend");
+        request.setAppliedDate(LocalDate.of(2026, 10, 15));
+        request.setStatus(ApplicationStatus.INTERVIEW);
+        request.setNotes("Relancer vendredi");
+
+        JobApplicationResponse response = service.update(10L, request, owner);
+
+        assertEquals("Globex", response.getCompanyName());
+        assertEquals("Stagiaire backend", response.getPosition());
+        assertEquals(LocalDate.of(2026, 10, 15), response.getAppliedDate());
+        assertEquals(ApplicationStatus.INTERVIEW, response.getStatus());
+        assertEquals("Relancer vendredi", response.getNotes());
+    }
+
+    @Test
+    void update_whenStatusMissing_keepsCurrentStatus() {
+        JobApplication application = new JobApplication("Acme", "Stagiaire dev", LocalDate.now(), owner);
+        application.setStatus(ApplicationStatus.OFFER);
+        setId(application, 10L);
+        when(repository.findById(10L)).thenReturn(Optional.of(application));
+        when(repository.save(any(JobApplication.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        JobApplicationRequest request = new JobApplicationRequest();
+        request.setCompanyName("Acme");
+        request.setPosition("Stagiaire dev");
+        request.setAppliedDate(LocalDate.now());
+
+        JobApplicationResponse response = service.update(10L, request, owner);
+
+        assertEquals(ApplicationStatus.OFFER, response.getStatus());
+    }
+
+    @Test
+    void update_whenNotOwner_throwsNotFoundAndNeverSaves() {
+        JobApplication application = new JobApplication("Acme", "Stagiaire dev", LocalDate.now(), owner);
+        setId(application, 10L);
+        when(repository.findById(10L)).thenReturn(Optional.of(application));
+
+        JobApplicationRequest request = new JobApplicationRequest();
+        request.setCompanyName("Piraté");
+        request.setPosition("Piraté");
+        request.setAppliedDate(LocalDate.now());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.update(10L, request, intruder));
+        verify(repository, never()).save(any(JobApplication.class));
+    }
+
+    @Test
     void delete_whenNotOwner_throwsNotFoundAndNeverDeletes() {
         JobApplication application = new JobApplication("Acme", "Stagiaire dev", LocalDate.now(), owner);
         setId(application, 10L);

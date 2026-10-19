@@ -39,6 +39,13 @@ public class JobApplicationController {
         return ResponseEntity.ok(service.getById(id, currentUser));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<JobApplicationResponse> update(@PathVariable Long id,
+                                                           @Valid @RequestBody JobApplicationRequest request,
+                                                           @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(service.update(id, request, currentUser));
+    }
+
     @PatchMapping("/{id}/status")
     public ResponseEntity<JobApplicationResponse> updateStatus(@PathVariable Long id,
                                                                  @RequestParam ApplicationStatus status,

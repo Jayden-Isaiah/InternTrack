@@ -16,6 +16,12 @@ export async function createApplication(payload) {
   return data;
 }
 
+// Remplace les champs de la candidature (PUT) ; même payload que createApplication.
+export async function updateApplication(id, payload) {
+  const { data } = await api.put(`/api/applications/${id}`, payload);
+  return data;
+}
+
 // Le backend lit le statut dans l'URL : PATCH /api/applications/{id}/status?status=INTERVIEW
 export async function updateApplicationStatus(id, status) {
   const { data } = await api.patch(`/api/applications/${id}/status`, null, { params: { status } });

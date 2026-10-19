@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { deleteApplication, getApplication, updateApplicationStatus } from '../api/applications';
@@ -33,6 +34,15 @@ export default function ApplicationDetailScreen({ route, navigation }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Au retour de l'écran de modification, on recharge la candidature sans afficher de spinner.
+  useFocusEffect(
+    useCallback(() => {
+      getApplication(id)
+        .then(setItem)
+        .catch(() => {});
+    }, [id]),
+  );
 
   const changeStatus = async (status) => {
     if (!item || status === item.status || saving) return;
@@ -114,6 +124,12 @@ export default function ApplicationDetailScreen({ route, navigation }) {
         </Text>
       ) : null}
 
+      <Button
+        title="Modifier la candidature"
+        variant="secondary"
+        onPress={() => navigation.navigate('AddApplication', { application: item })}
+        disabled={saving || deleting}
+      />
       <Button title="Supprimer la candidature" variant="danger" onPress={remove} loading={deleting} />
     </ScrollView>
   );

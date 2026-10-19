@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createApplication } from '../api/applications';
+import { createApplication, updateApplication } from '../api/applications';
 import Button from '../components/Button';
 import StatusChips from '../components/StatusChips';
 import TextField from '../components/TextField';
@@ -9,17 +9,24 @@ import { colors, type } from '../theme';
 import { isValidISODate, maskDateInput, todayISO } from '../utils/date';
 import { getErrorMessage } from '../utils/errors';
 
-export default function AddApplicationScreen({ navigation }) {
+// Sert à la fois à créer et à modifier : si l'écran reçoit { application } en paramètre,
+// il est pré-rempli et enregistre avec PUT au lieu de POST.
+export default function AddApplicationScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
-  const [companyName, setCompanyName] = useState('');
-  const [position, setPosition] = useState('');
-  const [appliedDate, setAppliedDate] = useState(todayISO());
-  const [status, setStatus] = useState('APPLIED');
-  const [notes, setNotes] = useState('');
+  const editing = route.params?.application ?? null;
+  const [companyName, setCompanyName] = useState(editing?.companyName ?? '');
+  const [position, setPosition] = useState(editing?.position ?? '');
+  const [appliedDate, setAppliedDate] = useState(editing ? String(editing.appliedDate) : todayISO());
+  const [status, setStatus] = useState(editing?.status ?? 'APPLIED');
+  const [notes, setNotes] = useState(editing?.notes ?? '');
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(false);
   const positionRef = useRef(null);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({ title: editing ? 'Modifier la candidature' : 'Nouvelle candidature' });
+  }, [navigation, editing]);
   const dateRef = useRef(null);
 
   const validate = () => {
@@ -36,13 +43,18 @@ export default function AddApplicationScreen({ navigation }) {
     if (!validate()) return;
     setLoading(true);
     try {
-      await createApplication({
+      const payload = {
         companyName: companyName.trim(),
         position: position.trim(),
         appliedDate,
         status,
         notes: notes.trim() || null,
-      });
+      };
+      if (editing) {
+        await updateApplication(editing.id, payload);
+      } else {
+        await createApplication(payload);
+      }
       navigation.goBack();
     } catch (e) {
       setFormError(getErrorMessage(e));
@@ -105,7 +117,11 @@ export default function AddApplicationScreen({ navigation }) {
           </Text>
         ) : null}
 
-        <Button title="Ajouter la candidature" onPress={submit} loading={loading} />
+        <Button
+          title={editing ? 'Enregistrer les modifications' : 'Ajouter la candidature'}
+          onPress={submit}
+          loading={loading}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );

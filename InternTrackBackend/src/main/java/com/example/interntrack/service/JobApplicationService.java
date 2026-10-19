@@ -45,6 +45,22 @@ public class JobApplicationService {
         return toResponse(findOwnedOrThrow(id, currentUser));
     }
 
+    /**
+     * Remplace les champs de la candidature (sémantique de PUT).
+     * Le statut est facultatif dans la requête : s'il est absent, on garde l'actuel.
+     */
+    public JobApplicationResponse update(Long id, JobApplicationRequest request, User currentUser) {
+        JobApplication application = findOwnedOrThrow(id, currentUser);
+        application.setCompanyName(request.getCompanyName());
+        application.setPosition(request.getPosition());
+        application.setAppliedDate(request.getAppliedDate());
+        application.setNotes(request.getNotes());
+        if (request.getStatus() != null) {
+            application.setStatus(request.getStatus());
+        }
+        return toResponse(repository.save(application));
+    }
+
     public JobApplicationResponse updateStatus(Long id, ApplicationStatus status, User currentUser) {
         JobApplication application = findOwnedOrThrow(id, currentUser);
         application.setStatus(status);
